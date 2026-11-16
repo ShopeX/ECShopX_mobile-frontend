@@ -36,14 +36,7 @@ function CompShopList(props) {
     <View className='comp-customer'>
       <View className='comp-customer-list'>
         <View className='comp-customer-list-scroll'>
-          <View
-            className='comp-customer-list-scroll-list'
-            // onClick={() => {
-            //   Taro.navigateTo({
-            //     url: `/subpages/salesman/purchasing?distributor_id=${item.distributor_id}`
-            //   })
-            // }}
-          >
+          <View className='comp-customer-list-scroll-list'>
             <SpImage src={item.logo} />
             <View className='details'>
               <View className='customer'>{item.name}</View>

@@ -191,7 +191,6 @@ function EspierDetail(props) {
     if (id && path === '/subpages/item/espier-detail') {
       fetch()
     }
-    salesmanShare()
   }, [userInfo])
 
   useEffect(() => {
@@ -244,20 +243,6 @@ function EspierDetail(props) {
   useShareTimeline(async (res) => {
     return getAppShareInfo()
   })
-
-  const salesmanShare = async () => {
-    let params = $instance?.router?.params
-    if (params?.qr == 'Y') {
-      let param = {
-        promoter_user_id: params?.uid,
-        promoter_shop_id: params?.dtid,
-        promoter_item_id: params?.id
-      }
-      await api.salesman.salespersonBindusersalesperson(param)
-      Taro.setStorageSync('salesmanUserinfo', param)
-      console.log(param, '分享成功，业务员已存储1')
-    }
-  }
 
   const getAppShareInfo = () => {
     const { itemName, imgs } = info
