@@ -431,7 +431,7 @@ function ItemList() {
           list={filterList}
           onChange={handleFilterChange}
         >
-          <View
+          {/* <View
             className='purchase-sort-bar__filter-trigger'
             onClick={() => {
               setState((draft) => {
@@ -440,7 +440,7 @@ function ItemList() {
             }}
           >
             <Text className='iconfont icon-shaixuan-01' />
-          </View>
+          </View> */}
         </SpFilterBar>
       </View>
       <SpScrollView className='item-list-scroll' auto={false} ref={goodsRef} fetch={fetch}>

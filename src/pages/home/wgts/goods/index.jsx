@@ -150,7 +150,75 @@ export default function WgtGoods(props) {
     })
   }
 
-  if (!info || loading) {
+  const skeletonCount = useMemo(() => {
+    const n = Number(base.dataCount) || 4
+    if (base.goodsLayout === 'three') return Math.min(n, 3)
+    if (base.goodsLayout === 'one') return Math.min(n, 1)
+    if (base.goodsLayout === 'two') return Math.min(n, 2)
+    return Math.min(n, 6)
+  }, [base.dataCount, base.goodsLayout])
+
+  const renderSkeletonCard = (key, variant = 'default') => (
+    <View
+      key={key}
+      className={classNames('wgt-goods__skeleton-card', {
+        'wgt-goods__skeleton-card--default': variant === 'default',
+        'wgt-goods__skeleton-card--one': variant === 'one',
+        'wgt-goods__skeleton-card--hero': variant === 'hero',
+        'wgt-goods__skeleton-card--three': variant === 'three'
+      })}
+    >
+      <View className='wgt-goods__skeleton-block' />
+      <View className='wgt-goods__skeleton-meta'>
+        <View className='wgt-goods__skeleton-line wgt-goods__skeleton-line--title' />
+        <View className='wgt-goods__skeleton-line wgt-goods__skeleton-line--price' />
+      </View>
+    </View>
+  )
+
+  const renderSkeleton = () => {
+    const layout = base.goodsLayout || 'default'
+    const keys = Array.from({ length: skeletonCount }, (_, i) => i)
+
+    if (layout === 'one') {
+      return (
+        <View className='wgt-goods__one-list wgt-goods__skeleton'>
+          {keys.map((i) => renderSkeletonCard(`one-${i}`, 'one'))}
+        </View>
+      )
+    }
+
+    if (layout === 'two') {
+      const left = keys.filter((i) => i % 2 === 0)
+      const right = keys.filter((i) => i % 2 === 1)
+      return (
+        <View className='wgt-goods__two-list wgt-goods__skeleton'>
+          <View className='wgt-goods__two-list-left'>
+            {left.map((i) => renderSkeletonCard(`left-${i}`, 'hero'))}
+          </View>
+          <View className='wgt-goods__two-list-right'>
+            {right.map((i) => renderSkeletonCard(`right-${i}`, 'hero'))}
+          </View>
+        </View>
+      )
+    }
+
+    if (layout === 'three') {
+      return (
+        <View className='wgt-goods__three-list wgt-goods__skeleton'>
+          {keys.map((i) => renderSkeletonCard(`three-${i}`, 'three'))}
+        </View>
+      )
+    }
+
+    return (
+      <View className='wgt-goods__activity-list wgt-goods__skeleton'>
+        {keys.map((i) => renderSkeletonCard(`default-${i}`, 'default'))}
+      </View>
+    )
+  }
+
+  if (!info) {
     return null
   }
 
@@ -192,75 +260,82 @@ export default function WgtGoods(props) {
             )}
           </View>
         ) : null}
-        {/* default 布局：活动商品列表 */}
-        {(!base.goodsLayout || base.goodsLayout === 'default') && (
-          <View className='wgt-goods__activity-list'>
-            {goodsList.map((item, index) => (
-              <View
-                className='wgt-goods__activity-item'
-                key={index}
-                onClick={() => handleClickItem(item, index)}
-              >
-                <View className='wgt-goods__activity-item-img'>
-                  <SpImage
-                    src={item.pic || item.imgUrl}
-                    width={154}
-                    height={154}
-                    mode='aspectFill'
-                  />
-                  {item.store <= 0 && (
-                    <View className='soldout-mask'>
-                      <View className='soldout-mask-text'>
-                        <Text>{$t('8a5d1351.b12876')}</Text>
-                      </View>
-                    </View>
-                  )}
-                </View>
-                <View className='wgt-goods__activity-item-info'>
-                  <View className='wgt-goods__activity-item-title'>
-                    {item.itemName || item.title}
-                  </View>
-                  {isPointsmallItems ? (
-                    <View className='wgt-goods__activity-item-point'>
-                      <SpPoint value={item.point ?? item.point_exchange ?? 0} />
-                      {Number(item.price || 0) > 0 && (
-                        <Text
-                          className='wgt-goods__activity-item-price__unit'
-                          style={{ marginLeft: '4px' }}
-                        >
-                          +{getCurrencySymbol()}
-                          {(item.price || 0).toFixed(2)}
-                        </Text>
+
+        {loading ? (
+          renderSkeleton()
+        ) : (
+          <>
+            {/* default 布局：活动商品列表 */}
+            {(!base.goodsLayout || base.goodsLayout === 'default') && (
+              <View className='wgt-goods__activity-list'>
+                {goodsList.map((item, index) => (
+                  <View
+                    className='wgt-goods__activity-item'
+                    key={index}
+                    onClick={() => handleClickItem(item, index)}
+                  >
+                    <View className='wgt-goods__activity-item-img'>
+                      <SpImage
+                        src={item.pic || item.imgUrl}
+                        width={154}
+                        height={154}
+                        mode='aspectFill'
+                      />
+                      {item.store <= 0 && (
+                        <View className='soldout-mask'>
+                          <View className='soldout-mask-text'>
+                            <Text>{$t('8a5d1351.b12876')}</Text>
+                          </View>
+                        </View>
                       )}
                     </View>
-                  ) : (
-                    <View className='wgt-goods__activity-item-price'>
-                      <Text className='wgt-goods__activity-item-price__unit'>
-                        {getCurrencySymbol()}
-                      </Text>
-                      <Text className='wgt-goods__activity-item-price__text'>
-                        {item.mainPrice ||
-                          (item.activityPrice
-                            ? item.activityPrice.toFixed(2)
-                            : item.price?.toFixed(2) || '0.00')}
-                      </Text>
+                    <View className='wgt-goods__activity-item-info'>
+                      <View className='wgt-goods__activity-item-title'>
+                        {item.itemName || item.title}
+                      </View>
+                      {isPointsmallItems ? (
+                        <View className='wgt-goods__activity-item-point'>
+                          <SpPoint value={item.point ?? item.point_exchange ?? 0} />
+                          {Number(item.price || 0) > 0 && (
+                            <Text
+                              className='wgt-goods__activity-item-price__unit'
+                              style={{ marginLeft: '4px' }}
+                            >
+                              +{getCurrencySymbol()}
+                              {(item.price || 0).toFixed(2)}
+                            </Text>
+                          )}
+                        </View>
+                      ) : (
+                        <View className='wgt-goods__activity-item-price'>
+                          <Text className='wgt-goods__activity-item-price__unit'>
+                            {getCurrencySymbol()}
+                          </Text>
+                          <Text className='wgt-goods__activity-item-price__text'>
+                            {item.mainPrice ||
+                              (item.activityPrice
+                                ? item.activityPrice.toFixed(2)
+                                : item.price?.toFixed(2) || '0.00')}
+                          </Text>
+                        </View>
+                      )}
                     </View>
-                  )}
-                </View>
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
-        )}
-        {['one', 'two', 'three'].includes(base.goodsLayout) && (
-          <GoodsLayout
-            layout={base.goodsLayout}
-            goodsList={goodsList}
-            goodsLeftList={goodsLeftList}
-            goodsRightList={goodsRightList}
-            onClickItem={handleClickItem}
-            classNamePrefix='wgt-goods'
-            showPrice={!isPointsmallItems}
-          />
+            )}
+            {['one', 'two', 'three'].includes(base.goodsLayout) && (
+              <GoodsLayout
+                layout={base.goodsLayout}
+                goodsList={goodsList}
+                goodsLeftList={goodsLeftList}
+                goodsRightList={goodsRightList}
+                onClickItem={handleClickItem}
+                classNamePrefix='wgt-goods'
+                showPrice={!isPointsmallItems}
+              />
+            )}
+          </>
         )}
       </View>
     </View>

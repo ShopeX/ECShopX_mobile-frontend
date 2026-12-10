@@ -9,7 +9,15 @@ import { useSelector, useDispatch } from 'react-redux'
 import { SpPage, SpPrivacyModal, SpPoster, SpImage, SpPurchaseEnterpriseBar } from '@/components'
 import { SharePurchase } from '@/subpages/components'
 import api from '@/api'
-import { pickBy, showToast, log, buildSharePath, navigateTo, getDistributorId } from '@/utils'
+import {
+  pickBy,
+  showToast,
+  log,
+  buildSharePath,
+  navigateTo,
+  getDistributorId,
+  isWeb
+} from '@/utils'
 import {
   updatePurchaseShareInfo,
   updatePersistPurchaseShareInfo,
@@ -41,7 +49,10 @@ const initialState = {
   posterModalOpen: false,
   activityInfo: {},
   curItem: null,
-  skuText: ''
+  skuText: '',
+  scrollIntoView: null,
+  navbarHeight: 0,
+  bodyHeight: 0
 }
 
 const { store } = configStore()
@@ -77,7 +88,8 @@ function Home() {
     isOpened,
     posterModalOpen,
     activityInfo,
-    curItem
+    curItem,
+    scrollIntoView
   } = state
 
   const dispatch = useDispatch()
@@ -135,6 +147,45 @@ function Home() {
       pageRef.current.pageUnLock()
     }
   }, [skuPanelOpen])
+
+  // H5：手动滚动到目标 section，等布局完成再测量并预留吸顶导航高度
+  useEffect(() => {
+    if (!isWeb || !scrollIntoView) return
+    const id = String(scrollIntoView).replace(/^#/, '')
+    if (!id) return
+    const navH = state.navbarHeight || 0
+    let cancelled = false
+    const run = () => {
+      if (cancelled) return
+      Taro.createSelectorQuery()
+        .select('.home-body')
+        .node()
+        .exec((res) => {
+          if (cancelled) return
+          let scrollNode = res?.[0]?.node
+          if (!scrollNode) return
+          if (scrollNode.scrollHeight <= scrollNode.clientHeight && scrollNode.firstElementChild) {
+            const child = scrollNode.firstElementChild
+            if (child.scrollHeight > child.clientHeight) scrollNode = child
+          }
+          const target = document.getElementById(id)
+          if (!target) return
+          const targetRect = target.getBoundingClientRect()
+          const scrollRect = scrollNode.getBoundingClientRect()
+          const top = scrollNode.scrollTop + (targetRect.top - scrollRect.top) - navH
+          scrollNode.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+        })
+    }
+    const t = setTimeout(() => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(run)
+      })
+    }, 80)
+    return () => {
+      cancelled = true
+      clearTimeout(t)
+    }
+  }, [scrollIntoView, state.navbarHeight])
 
   //是否可以分享亲友
   const isPurchaseShare = useMemo(() => {
@@ -395,6 +446,12 @@ function Home() {
       renderNavigation={(navProps) => <CompPurchaseNav {...navProps} />}
       scrollToTopBtn
       ref={pageRef}
+      onReady={({ gNavbarH, height }) => {
+        setState((draft) => {
+          draft.navbarHeight = gNavbarH
+          draft.bodyHeight = height
+        })
+      }}
       renderFloat={
         false &&
         isPurchaseShare && (
@@ -405,7 +462,12 @@ function Home() {
       }
       loading={loading}
     >
-      <ScrollView className='purchase-page__scroll home-body' scrollY>
+      <ScrollView
+        className='purchase-page__scroll home-body'
+        scrollY
+        style={{ height: state.bodyHeight }}
+        scrollIntoView={process.env.TARO_ENV === 'h5' ? undefined : scrollIntoView}
+      >
         <View className='purchase-page'>
           <View className='purchase-page__head'>
             <SpPurchaseEnterpriseBar showSearch />
@@ -416,7 +478,13 @@ function Home() {
               <WgtsContext.Provider
                 value={{
                   onAddToCart,
-                  eActivityId: resolvePurchaseContext().activity_id
+                  eActivityId: resolvePurchaseContext().activity_id,
+                  navBarHeight: state.navbarHeight,
+                  setScrollIntoView: (view) => {
+                    setState((draft) => {
+                      draft.scrollIntoView = view
+                    })
+                  }
                 }}
               >
                 <HomeWgts wgts={filterWgts} />
