@@ -15,20 +15,15 @@ $page-bg: #eef1f7;
 
   .purchase-page__scroll {
     box-sizing: border-box;
-    height: 100%;
+    /* 高度由 onReady 计算后通过 style 写入，避免被内容撑开 */
     background: $page-bg;
-    /* 底部固定操作栏占位（高度与主包活动列表一致） */
-    padding-bottom: 220px;
-  }
-
-  .home-body {
-    height: 100%;
   }
 
   .purchase-page {
     box-sizing: border-box;
     min-height: 100%;
-    padding-bottom: 24px;
+    /* 底部固定操作栏占位，写在内容上而非 ScrollView，避免吃掉可视高度 */
+    padding-bottom: 220px;
   }
 
   /* 顶区留白：分割线与企业条样式在 SpPurchaseEnterpriseBar 内 */
