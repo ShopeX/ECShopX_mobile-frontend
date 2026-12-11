@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.24.0](https://ms-git.ishopex.cn/ecshopx/ecshopx-vshop/compare/v4.23.0...v4.24.0) (2026-12-11)
+
 ## [4.23.0](https://ms-git.ishopex.cn/ecshopx/ecshopx-vshop/compare/v4.22.0...v4.23.0) (2026-11-13)
 
 ## [4.22.0](https://ms-git.ishopex.cn/ecshopx/ecshopx-vshop/compare/v4.21.0...v4.22.0) (2026-11-06)
